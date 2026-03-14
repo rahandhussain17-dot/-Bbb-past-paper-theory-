@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Block 2 Quiz Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Raleway:wght@700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --card: #1c2330;
+    --border: #30363d;
+    --accent: #38bdf8;
+    --accent2: #f59e0b;
+    --accent3: #e8622a;
+    --text: #e6edf3;
+    --muted: #7d8590;
+    --correct: #3fb950;
+    --wrong: #f85149;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(56,189,248,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56,189,248,0.02) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 40px 24px 32px;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+  }
+
+  .header::after {
+    content: '';
+    position: absolute;
+    top: -80px; left: 50%;
+    transform: translateX(-50%);
+    width: 500px; height: 300px;
+    background: radial-gradient(ellipse, rgba(56,189,248,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .header-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+    position: relative;
+    z-index: 1;
+  }
+
+  h1 {
+    font-family: 'Raleway', sans-serif;
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    font-weight: 900;
+    color: white;
+    margin-bottom: 8px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .header-sub {
+    color: var(--muted);
+    font-size: 13px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── NAV TABS ── */
+  .nav {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 20px 20px 0;
+    position: relative;
+    z-index: 1;
+    flex-wrap: wrap;
+  }
+
+  .nav-btn {
+    padding: 10px 20px;
+    border-radius: 50px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .nav-btn.active { background: var(--accent); border-color: var(--accent); color: #0d1117; }
+
+  /* ── SEARCH SCREEN ── */
+  #search-screen {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 32px 20px 60px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .search-box {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 28px;
+    align-items: center;
+  }
+
+  .search-input {
+    flex: 1;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 20px;
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .search-input:focus { border-color: var(--accent); }
+  .search-input::placeholder { color: var(--muted); }
+
+  .search-btn {
+    background: var(--accent);
+    color: #0d1117;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 24px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .search-btn:hover { background: #7dd3fc; }
+
+  .search-stats {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+
+  .search-stats span { color: var(--accent); }
+
+  .result-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 14px;
+    animation: fadeUp 0.3s ease;
+    transition: border-color 0.2s;
+  }
+
+  .result-item:hover { border-color: var(--accent); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-meta {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .subject-tag {
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 10px;
+    font-weight: 800;
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .tag-bio { background: rgba(56,189,248,0.15); color: var(--accent); }
+  .tag-bec { background: rgba(232,98,42,0.15); color: var(--accent3); }
+  .tag-phy { background: rgba(245,158,11,0.15); color: var(--accent2); }
+
+  .topic-tag2 {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .result-q {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.5;
+    margin-bottom: 10px;
+    color: var(--text);
+  }
+
+  .result-q mark {
+    background: rgba(56,189,248,0.25);
+    color: var(--accent);
+    border-radius: 3px;
+    padding: 0 2px;
+  }
+
+  .result-ans {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    background: rgba(63,185,80,0.08);
+    border: 1px solid rgba(63,185,80,0.3);
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--correct);
+  }
+
+  .result-ans mark {
+    background: rgba(63,185,80,0.25);
+    color: var(--correct);
+    border-radius: 3px;
+    padding: 0 2px;
+  }
+
+  .no-results {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+
+  .no-results .big { font-size: 48px; margin-bottom: 16px; }
+  .no-results p { font-size: 15px; }
+
+  .search-tip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+  }
+
+  .tip-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+  }
+
+  .tip-grid {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .tip-chip {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tip-chip:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── QUIZ SCREENS ── */
+  .quiz-container {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 28px 20px 60px;
+    position: relative;
+    z-index: 1;
+    display: none;
+  }
+
+  .topic-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  .topic-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .topic-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .topic-card.selected { border-color: var(--accent); background: rgba(56,189,248,0.08); }
+
+  .tc-emoji { font-size: 20px; margin-bottom: 6px; display: block; }
+  .tc-name { font-weight: 800; font-size: 12px; color: var(--text); line-height: 1.3; }
+  .tc-count { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); margin-top: 3px; }
+
+  .start-btn {
+    background: var(--accent);
+    color: #0d1117;
+    border: none;
+    padding: 14px 36px;
+    border-radius: 50px;
+    font-size: 15px;
+    font-weight: 800;
+    font-family: 'Nunito', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: block;
+    width: 100%;
+    max-width: 300px;
+    margin: 0 auto;
+  }
+
+  .start-btn:hover { background: #7dd3fc; transform: translateY(-1px); }
+  .start-btn:disabled { background: var(--border); color: var(--muted); cursor: default; transform: none; }
+
+  .scorebar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 18px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .si { display: flex; flex-direction: column; gap: 1px; }
+  .sv { font-family: 'Raleway', sans-serif; font-size: 22px; font-weight: 900; line-height: 1; }
+  .sv.g { color: var(--correct); }
+  .sv.r { color: var(--wrong); }
+  .sl { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .vsp { width: 1px; height: 30px; background: var(--border); }
+  .pw { flex: 1; min-width: 100px; }
+  .pl { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); margin-bottom: 4px; }
+  .pt { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .pb { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.4s; }
+  .tp { margin-left: auto; background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.3); border-radius: 20px; padding: 3px 10px; font-size: 11px; color: var(--accent); font-weight: 700; }
+
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 24px;
+    margin-bottom: 12px;
+    animation: fadeUp 0.3s ease;
+  }
+
+  .q-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .q-num { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+  .q-tag { background: rgba(56,189,248,0.1); color: var(--accent); border-radius: 20px; padding: 2px 10px; font-size: 11px; font-weight: 700; }
+  .q-text { font-size: 16px; font-weight: 700; line-height: 1.65; }
+
+  .options { display: flex; flex-direction: column; gap: 9px; }
+
+  .opt {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.18s;
+    text-align: left; width: 100%;
+    color: var(--text);
+    font-size: 14px; font-weight: 600;
+    font-family: 'Nunito', sans-serif;
+  }
+
+  .opt:hover:not(:disabled) { border-color: var(--accent); background: rgba(56,189,248,0.06); transform: translateX(4px); }
+  .ol { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); width: 16px; flex-shrink: 0; }
+  .opt.correct { border-color: var(--correct); background: rgba(63,185,80,0.08); }
+  .opt.correct .ol { color: var(--correct); font-weight: 700; }
+  .opt.wrong { border-color: var(--wrong); background: rgba(248,81,73,0.08); }
+  .opt.wrong .ol { color: var(--wrong); font-weight: 700; }
+  .opt:disabled { cursor: default; transform: none; }
+  .oi { margin-left: auto; font-size: 14px; opacity: 0; transition: opacity 0.2s; }
+  .opt.correct .oi, .opt.wrong .oi { opacity: 1; }
+
+  .feedback { border-radius: 10px; padding: 12px 16px; font-size: 13px; font-weight: 700; display: none; margin-bottom: 12px; }
+  .feedback.show { display: block; }
+  .feedback.fc { background: rgba(63,185,80,0.08); border: 1px solid rgba(63,185,80,0.4); color: var(--correct); }
+  .feedback.fw { background: rgba(248,81,73,0.08); border: 1px solid rgba(248,81,73,0.4); color: var(--wrong); }
+  .feedback strong { display: block; margin-bottom: 2px; }
+  .feedback span { color: var(--text); font-size: 13px; font-weight: 600; }
+
+  .btn-row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 12px; }
+
+  .btn { padding: 11px 22px; border-radius: 50px; border: none; cursor: pointer; font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 800; transition: all 0.18s; }
+  .bp { background: var(--accent); color: #0d1117; }
+  .bp:hover { background: #7dd3fc; transform: translateY(-1px); }
+  .bg { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+  .bg:hover { color: var(--text); border-color: var(--muted); }
+
+  .result-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 44px 28px; text-align: center; }
+  .re { font-size: 56px; margin-bottom: 14px; }
+  .rt { font-family: 'Raleway', sans-serif; font-size: 1.8rem; font-weight: 900; color: white; margin-bottom: 6px; }
+  .rs { color: var(--muted); font-size: 13px; font-weight: 600; margin-bottom: 28px; }
+  .rstats { display: flex; justify-content: center; gap: 28px; margin-bottom: 28px; flex-wrap: wrap; }
+  .rs2 { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .rsv { font-family: 'Raleway', sans-serif; font-size: 2.2rem; font-weight: 900; }
+  .rsv.g { color: var(--correct); }
+  .rsv.r { color: var(--wrong); }
+  .rsv.b { color: var(--accent); }
+  .rsl { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .rbtns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+  .sec-title { font-family: 'Raleway', sans-serif; font-size: 1.2rem; font-weight: 900; margin-bottom: 6px; }
+  .sec-sub { color: var(--muted); font-size: 13px; margin-bottom: 24px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-tag">Block 2 • End Rotation & Final</div>
+  <h1>📚 Quiz Hub</h1>
+  <p class="header-sub">Biochemistry &nbsp;•&nbsp; Biophysics &nbsp;•&nbsp; BEC</p>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <button class="nav-btn active" onclick="showScreen('search')">🔍 Search</button>
+  <button class="nav-btn" onclick="showScreen('bio')">🧪 Biochemistry</button>
+  <button class="nav-btn" onclick="showScreen('phy')">⚡ Biophysics</button>
+  <button class="nav-btn" onclick="showScreen('bec')">🚑 BEC</button>
+</div>
+
+<!-- ══ SEARCH SCREEN ══ -->
+<div id="search-screen" style="max-width:800px;margin:0 auto;padding:32px 20px 60px;position:relative;z-index:1;">
+  <div class="search-box">
+    <input class="search-input" id="searchInput" type="text" placeholder="Search any word... e.g. 'glucose', 'MRI', 'burn'" oninput="doSearch()" />
+    <button class="search-btn" onclick="doSearch()">🔍 Search</button>
+  </div>
+
+  <div class="search-tip" id="searchTip">
+    <div class="tip-title">💡 Try searching for:</div>
+    <div class="tip-grid">
+      <span class="tip-chip" onclick="quickSearch('glucose')">glucose</span>
+      <span class="tip-chip" onclick="quickSearch('MRI')">MRI</span>
+      <span class="tip-chip" onclick="quickSearch('burn')">burn</span>
+      <span class="tip-chip" onclick="quickSearch('fracture')">fracture</span>
+      <span class="tip-chip" onclick="quickSearch('vitamin')">vitamin</span>
+      <span class="tip-chip" onclick="quickSearch('defibrillator')">defibrillator</span>
+      <span class="tip-chip" onclick="quickSearch('laser')">laser</span>
+      <span class="tip-chip" onclick="quickSearch('coma')">coma</span>
+      <span class="tip-chip" onclick="quickSearch('DNA')">DNA</span>
+      <span class="tip-chip" onclick="quickSearch('bleeding')">bleeding</span>
+      <span class="tip-chip" onclick="quickSearch('insulin')">insulin</span>
+      <span class="tip-chip" onclick="quickSearch('potassium')">potassium</span>
+    </div>
+  </div>
+
+  <div class="search-stats" id="searchStats" style="display:none"></div>
+  <div id="searchResults"></div>
+</div>
+
+<!-- ══ QUIZ SCREENS ══ -->
+<div class="quiz-container" id="bio-screen">
+  <div id="bio-topics">
+    <p class="sec-title">🧪 Biochemistry Quiz</p>
+    <p class="sec-sub">Select topics to practice</p>
+    <div class="topic-grid" id="bioGrid"></div>
+    <button class="start-btn" id="bioStartBtn" onclick="startQuiz('bio')" disabled>Select a topic</button>
+  </div>
+  <div id="bio-quiz" style="display:none">
+    <div class="scorebar">
+      <div class="si"><span class="sv g" id="bioC">0</span><span class="sl">Correct</span></div>
+      <div class="vsp"></div>
+      <div class="si"><span class="sv r" id="bioW">0</span><span class="sl">Wrong</span></div>
+      <div class="vsp"></div>
+      <div class="pw"><div class="pl" id="bioP">Q 1 of 0</div><div class="pt"><div class="pb" id="bioPB" style="width:0%"></div></div></div>
+      <div class="tp" id="bioTP">—</div>
+    </div>
+    <div class="q-card" id="bioCard">
+      <div class="q-meta"><span class="q-num" id="bioN">Q1</span><span class="q-tag" id="bioTag"></span></div>
+      <div class="q-text" id="bioQ"></div>
+    </div>
+    <div class="options" id="bioOpts"></div>
+    <div class="feedback" id="bioFB"><strong id="bioFBT"></strong><span id="bioFBX"></span></div>
+    <div class="btn-row">
+      <button class="btn bg" onclick="backToTopics('bio')">⬅ Topics</button>
+      <button class="btn bp" id="bioNext" onclick="nextQ('bio')" style="display:none">Next →</button>
+    </div>
+  </div>
+  <div id="bio-result" style="display:none">
+    <div class="result-card">
+      <div class="re" id="bioRE">🎉</div><div class="rt" id="bioRT">Done!</div>
+      <div class="rs" id="bioRS"></div>
+      <div class="rstats">
+        <div class="rs2"><span class="rsv g" id="bioRC">0</span><span class="rsl">Correct</span></div>
+        <div class="rs2"><span class="rsv r" id="bioRW">0</span><span class="rsl">Wrong</span></div>
+        <div class="rs2"><span class="rsv b" id="bioRP">0%</span><span class="rsl">Score</span></div>
+      </div>
+      <div class="rbtns">
+        <button class="btn bg" onclick="backToTopics('bio')">⬅ Topics</button>
+        <button class="btn bp" onclick="retryQ('bio')">🔄 Retry</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="quiz-container" id="phy-screen">
+  <div id="phy-topics">
+    <p class="sec-title">⚡ Biophysics Quiz</p>
+    <p class="sec-sub">Select topics to practice</p>
+    <div class="topic-grid" id="phyGrid"></div>
+    <button class="start-btn" id="phyStartBtn" onclick="startQuiz('phy')" disabled>Select a topic</button>
+  </div>
+  <div id="phy-quiz" style="display:none">
+    <div class="scorebar">
+      <div class="si"><span class="sv g" id="phyC">0</span><span class="sl">Correct</span></div>
+      <div class="vsp"></div>
+      <div class="si"><span class="sv r" id="phyW">0</span><span class="sl">Wrong</span></div>
+      <div class="vsp"></div>
+      <div class="pw"><div class="pl" id="phyP">Q 1 of 0</div><div class="pt"><div class="pb" id="phyPB" style="width:0%"></div></div></div>
+      <div class="tp" id="phyTP">—</div>
+    </div>
+    <div class="q-card" id="phyCard">
+      <div class="q-meta"><span class="q-num" id="phyN">Q1</span><span class="q-tag" id="phyTag"></span></div>
+      <div class="q-text" id="phyQ"></div>
+    </div>
+    <div class="options" id="phyOpts"></div>
+    <div class="feedback" id="phyFB"><strong id="phyFBT"></strong><span id="phyFBX"></span></div>
+    <div class="btn-row">
+      <button class="btn bg" onclick="backToTopics('phy')">⬅ Topics</button>
+      <button class="btn bp" id="phyNext" onclick="nextQ('phy')" style="display:none">Next →</button>
+    </div>
+  </div>
+  <div id="phy-result" style="display:none">
+    <div class="result-card">
+      <div class="re" id="phyRE">🎉</div><div class="rt" id="phyRT">Done!</div>
+      <div class="rs" id="phyRS"></div>
+      <div class="rstats">
+        <div class="rs2"><span class="rsv g" id="phyRC">0</span><span class="rsl">Correct</span></div>
+        <div class="rs2"><span class="rsv r" id="phyRW">0</span><span class="rsl">Wrong</span></div>
+        <div class="rs2"><span class="rsv b" id="phyRP">0%</span><span class="rsl">Score</span></div>
+      </div>
+      <div class="rbtns">
+        <button class="btn bg" onclick="backToTopics('phy')">⬅ Topics</button>
+        <button class="btn bp" onclick="retryQ('phy')">🔄 Retry</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="quiz-container" id="bec-screen">
+  <div id="bec-topics">
+    <p class="sec-title">🚑 BEC Quiz</p>
+    <p class="sec-sub">Select topics to practice</p>
+    <div class="topic-grid" id="becGrid"></div>
+    <button class="start-btn" id="becStartBtn" onclick="startQuiz('bec')" disabled>Select a topic</button>
+  </div>
+  <div id="bec-quiz" style="display:none">
+    <div class="scorebar">
+      <div class="si"><span class="sv g" id="becC">0</span><span class="sl">Correct</span></div>
+      <div class="vsp"></div>
+      <div class="si"><span class="sv r" id="becW">0</span><span class="sl">Wrong</span></div>
+      <div class="vsp"></div>
+      <div class="pw"><div class="pl" id="becP">Q 1 of 0</div><div class="pt"><div class="pb" id="becPB" style="width:0%"></div></div></div>
+      <div class="tp" id="becTP">—</div>
+    </div>
+    <div class="q-card" id="becCard">
+      <div class="q-meta"><span class="q-num" id="becN">Q1</span><span class="q-tag" id="becTag"></span></div>
+      <div class="q-text" id="becQ"></div>
+    </div>
+    <div class="options" id="becOpts"></div>
+    <div class="feedback" id="becFB"><strong id="becFBT"></strong><span id="becFBX"></span></div>
+    <div class="btn-row">
+      <button class="btn bg" onclick="backToTopics('bec')">⬅ Topics</button>
+      <button class="btn bp" id="becNext" onclick="nextQ('bec')" style="display:none">Next →</button>
+    </div>
+  </div>
+  <div id="bec-result" style="display:none">
+    <div class="result-card">
+      <div class="re" id="becRE">🎉</div><div class="rt" id="becRT">Done!</div>
+      <div class="rs" id="becRS"></div>
+      <div class="rstats">
+        <div class="rs2"><span class="rsv g" id="becRC">0</span><span class="rsl">Correct</span></div>
+        <div class="rs2"><span class="rsv r" id="becRW">0</span><span class="rsl">Wrong</span></div>
+        <div class="rs2"><span class="rsv b" id="becRP">0%</span><span class="rsl">Score</span></div>
+      </div>
+      <div class="rbtns">
+        <button class="btn bg" onclick="backToTopics('bec')">⬅ Topics</button>
+        <button class="btn bp" onclick="retryQ('bec')">🔄 Retry</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// ALL QUESTIONS DATABASE
+// ══════════════════════════════════════════
+const DB = {
+  bio: {
+    label:"Biochemistry", tag:"tag-bio",
+    emojis:{"Water & Minerals":"💧","Nutrition":"🥗","Carboxylic Acids":"🧪","Amines & Amides":"⚗️","Nucleic Acids":"🧬","Free Radicals & Antioxidants":"🔬","Vitamins":"💊","Proteins & Amino Acids":"🔗","Lipids":"🫀","Body Fluids":"🩸","Carbohydrates":"🍬","Detoxification":"🧹","Acid & Base":"⚖️","Osmolarity":"💦","Aldehydes & Ketones":"🔥","Phenol, Thiol & Ether":"🌿","Alcohol":"🧴","Organic Chemistry":"📐"},
+    questions:[
+      {t:"Water & Minerals",q:"Hypokalemia is caused by:",o:["Addison's disease","Cushing's syndrome","Renal failure","Diabetes mellitus"],a:1},
+      {t:"Water & Minerals",q:"Hyponatremia is caused by:",o:["Cushing's syndrome","Addison's disease","Renal failure","Diabetes insipidus"],a:1},
+      {t:"Water & Minerals",q:"In Cushing syndrome, which mineral decreases?",o:["Ca","Cu","Mg","K"],a:3},
+      {t:"Water & Minerals",q:"Hypernatremia is caused by:",o:["Addison's disease","Cushing's syndrome","Renal failure","Diabetes mellitus"],a:1},
+      {t:"Water & Minerals",q:"Which of the following is a micromineral?",o:["Calcium","Sodium","Iron","Magnesium"],a:2},
+      {t:"Water & Minerals",q:"Which symptom is NOT associated with metabolic acidosis?",o:["Kussmaul breathing","Confusion","Hypokalemia","Nausea"],a:2},
+      {t:"Water & Minerals",q:"One mineral not found in milk:",o:["Calcium","Phosphorus","Bromine (Br)","Magnesium"],a:2},
+      {t:"Water & Minerals",q:"Anion gap is due to:",o:["Measured anions","Unmeasured anions","Measured cations","Unmeasured cations"],a:1},
+      {t:"Water & Minerals",q:"In dehydration, which increases?",o:["Blood volume","Packed cell volume (PCV)","Urine output","Plasma volume"],a:1},
+      {t:"Water & Minerals",q:"Anion gap formula:",o:["(Na+K)+(Cl+HCO3)","(Na+K)−(Cl+HCO3)","Na−(Cl+HCO3)","(Na+Cl)−(K+HCO3)"],a:1},
+      {t:"Nutrition",q:"Cholesterol is:",o:["A vitamin","A mineral","A fatlike substance found in every cell","A carbohydrate"],a:2},
+      {t:"Nutrition",q:"Magnesium is found mainly in:",o:["Blood","Urine","Muscle cells, soft tissues, and bones","Extracellular fluid"],a:2},
+      {t:"Nutrition",q:"Wernicke-Korsakoff syndrome is caused by deficiency of:",o:["Vitamin B12","Vitamin C","Thiamine (B1)","Niacin"],a:2},
+      {t:"Carboxylic Acids",q:"Ethanal is oxidized to:",o:["Methanoic acid","Ethanoic acid","Propanoic acid","Butanoic acid"],a:1},
+      {t:"Carboxylic Acids",q:"Product of esterification:",o:["Alcohol and water","Ester and CO2","Ester and H2O","Acid and alcohol"],a:2},
+      {t:"Carboxylic Acids",q:"Acid found in ant and bee stings:",o:["Acetic acid","Formic acid","Lactic acid","Citric acid"],a:1},
+      {t:"Carboxylic Acids",q:"What increases boiling point in carboxylic acids?",o:["Van der Waals forces","Ionic bonds","Hydrogen bonds","Covalent bonds"],a:2},
+      {t:"Amines & Amides",q:"Preparation of primary amides:",o:["Alcohol + ammonia","Carboxylic acid + ammonia","Aldehyde + amine","Ketone + ammonia"],a:1},
+      {t:"Amines & Amides",q:"HCAs form when:",o:["Sugars are heated","Amino acids and creatine react at high cooking temperature","Fats are oxidized","Proteins are frozen"],a:1},
+      {t:"Amines & Amides",q:"Soluble fiber:",o:["Speeds up food movement","Slows the movement of food through the system","Is not digested","Has no effect"],a:1},
+      {t:"Nucleic Acids",q:"mRNA and ribosomes align in arrangement called:",o:["Ribosomes","Polysomes","Spliceosomes","Nucleosomes"],a:1},
+      {t:"Nucleic Acids",q:"cAMP is broken down by:",o:["Adenylyl cyclase","cGMP phosphodiesterase","cAMP phosphodiesterase","Protein kinase A"],a:2},
+      {t:"Nucleic Acids",q:"DNA building block is:",o:["ATP","dATP","rATP","cAMP"],a:1},
+      {t:"Nucleic Acids",q:"Sickle cell anemia mutation: single nucleotide substitution from:",o:["A to G","A to T","G to C","T to A"],a:1},
+      {t:"Nucleic Acids",q:"Start codon is:",o:["UAA","UAG","AUG","UGA"],a:2},
+      {t:"Nucleic Acids",q:"Aminoacyl-tRNA synthetase matches:",o:["DNA to protein","mRNA to ribosome","tRNA to amino acid","rRNA to ribosome"],a:2},
+      {t:"Nucleic Acids",q:"Spliceosomes consist of:",o:["DNA and proteins","Proteins and small RNAs","Lipids and RNA","Only proteins"],a:1},
+      {t:"Free Radicals & Antioxidants",q:"Malondialdehyde is:",o:["A free radical","A biomarker for lipid peroxidation","An antioxidant enzyme","A vitamin"],a:1},
+      {t:"Free Radicals & Antioxidants",q:"Glutathione peroxidase (GPx) function:",o:["Superoxide dismutation","Decomposition of hydrogen peroxide","Lipid synthesis","DNA repair"],a:1},
+      {t:"Free Radicals & Antioxidants",q:"Molecule that relaxes smooth muscle and acts as neurotransmitter:",o:["NO2","NO3","NO","NOS"],a:2},
+      {t:"Free Radicals & Antioxidants",q:"Most important antioxidant in extracellular fluids:",o:["Catalase","Copper","SOD","Vitamin C"],a:3},
+      {t:"Free Radicals & Antioxidants",q:"SOD function:",o:["Breaks down H2O2","Scavenges free radicals in chain reactions","Synthesizes glutathione","Oxidizes NADH"],a:1},
+      {t:"Free Radicals & Antioxidants",q:"Weak antioxidant:",o:["Vitamin C","Vitamin E","Glutathione","Vitamin A"],a:3},
+      {t:"Vitamins",q:"Vitamin B1 deficiency causes:",o:["Pellagra","Scurvy","Beriberi","Rickets"],a:2},
+      {t:"Vitamins",q:"Beauty vitamin:",o:["B1","B2","B6","B12"],a:1},
+      {t:"Vitamins",q:"Antioxidant in GP pathway:",o:["Vitamin A","Vitamin C","Vitamin D","Vitamin E"],a:3},
+      {t:"Vitamins",q:"Vitamin D synthesized in skin upon UV radiation:",o:["Ergocalciferol","Cholecalciferol","Calcidiol","Calcitriol"],a:1},
+      {t:"Vitamins",q:"Anti-aging factor:",o:["Vitamin A","Vitamin C","Vitamin D","Vitamin E"],a:3},
+      {t:"Vitamins",q:"Vitamin NOT found in milk:",o:["Vitamin A","Vitamin B2","Vitamin C","Vitamin D"],a:2},
+      {t:"Vitamins",q:"Precursor of hormones:",o:["Vitamin A","Vitamin B","Vitamin C","Vitamin D"],a:3},
+      {t:"Proteins & Amino Acids",q:"Example for a tripeptide:",o:["Alanine","Alatame","Glutathione","Myoglobin"],a:2},
+      {t:"Proteins & Amino Acids",q:"Dipeptide example:",o:["Glutathione","Alatame","Insulin","Hemoglobin"],a:1},
+      {t:"Proteins & Amino Acids",q:"Non-asymmetric amino acid:",o:["Alanine","Valine","Glycine","Leucine"],a:2},
+      {t:"Proteins & Amino Acids",q:"Major protein in milk:",o:["Albumin","Globulin","Casein","Fibrinogen"],a:2},
+      {t:"Proteins & Amino Acids",q:"Melatonin is derivative of:",o:["Phenylalanine","Tyrosine","Tryptophan","Histidine"],a:2},
+      {t:"Proteins & Amino Acids",q:"GABA is derivative of:",o:["Aspartate","Glutamic acid","Glycine","Alanine"],a:1},
+      {t:"Lipids",q:"Essential fatty acids:",o:["Palmitic and stearic","Linoleic and linolenic","Oleic and palmitic","Arachidonic and myristic"],a:1},
+      {t:"Lipids",q:"Eicosanoid produced by platelets:",o:["Prostacyclin","Leukotrienes","Thromboxanes","Lipoxin"],a:2},
+      {t:"Lipids",q:"Squalene is example of:",o:["Monoterpene","Diterpene","Triterpene","Sesquiterpene"],a:2},
+      {t:"Lipids",q:"Ether phospholipid in heart tissue:",o:["Lecithin","Cephalin","Plasmalogens","Sphingomyelin"],a:2},
+      {t:"Lipids",q:"Example of saturated fatty acid:",o:["Oleic acid","Linoleic acid","Stearic acid","Palmitoleic acid"],a:2},
+      {t:"Body Fluids",q:"NOT a function of lymph:",o:["Transport fat-soluble vitamins","Immune defense","Lipid metabolism","Return protein to blood"],a:2},
+      {t:"Body Fluids",q:"Percentage of body weight that is intracellular fluid:",o:["20%","30%","40%","60%"],a:2},
+      {t:"Body Fluids",q:"Main source of energy in seminal fluid:",o:["Glucose","Lactose","Fructose","Galactose"],a:2},
+      {t:"Body Fluids",q:"Responsible for osmotic pressure:",o:["Globulin","Albumin","Fibrinogen","Transferrin"],a:1},
+      {t:"Body Fluids",q:"Water distributed between ICF and ECF as:",o:["1/2 and 1/2","1/3 ICF 2/3 ECF","2/3 ICF 1/3 ECF","3/4 ICF 1/4 ECF"],a:2},
+      {t:"Carbohydrates",q:"Most important carbohydrate in milk:",o:["Sucrose","Glucose","Lactose","Maltose"],a:2},
+      {t:"Carbohydrates",q:"Sucrose is made of:",o:["Glucose + galactose","Glucose + fructose","Fructose + galactose","Two glucose units"],a:1},
+      {t:"Carbohydrates",q:"Monosaccharide absorbed by facilitated diffusion:",o:["Glucose","Galactose","Fructose","Mannose"],a:2},
+      {t:"Carbohydrates",q:"Glucose transported into mucosal cells by:",o:["GLUT-2","GLUT-4","SGLT-1","SGLT-2"],a:2},
+      {t:"Carbohydrates",q:"Milk intolerance due to:",o:["Sucrase deficiency","Maltase deficiency","Lactase deficiency","Amylase deficiency"],a:2},
+      {t:"Detoxification",q:"Compound detoxified through sulfation:",o:["Benzoate","Phenol","Glucuronic acid","Hippuric acid"],a:1},
+      {t:"Detoxification",q:"NOT a liver function:",o:["Protein synthesis","Bile production","Heat production","Detoxification"],a:2},
+      {t:"Detoxification",q:"Benzoic acid detoxified by conjugation with:",o:["Taurine","Glutathione","Glycine","Cysteine"],a:2},
+      {t:"Detoxification",q:"NOT a phase 1 detoxification reaction:",o:["Hydroxylation","Oxidation","Reduction","Amination"],a:3},
+      {t:"Acid & Base",q:"Respiratory acidosis caused by:",o:["Fever","Vomiting","Emphysema","Hypokalemia"],a:2},
+      {t:"Acid & Base",q:"Respiratory alkalosis caused by:",o:["Emphysema","Fever","Diabetes","Vomiting"],a:1},
+      {t:"Acid & Base",q:"Metabolic acidosis caused by:",o:["Vomiting","Fever","Diabetes","Emphysema"],a:2},
+      {t:"Acid & Base",q:"Normal range of blood pH:",o:["7.25–7.35","7.35–7.45","7.45–7.55","7.20–7.40"],a:1},
+      {t:"Osmolarity",q:"For blood glucose 5 mmol/L (MW 180 g/mol):",o:["45 mg/dL","180 mg/dL","90 mg/dL","360 mg/dL"],a:2},
+      {t:"Osmolarity",q:"If solution around cell is hypotonic, cell will:",o:["Shrink","Swell / Lyse","Stay same","Undergo plasmolysis"],a:1},
+      {t:"Osmolarity",q:"Plasmolysis is:",o:["Swelling of protoplasm","Shrinking of protoplasm","Cell division","Cell lysis"],a:1},
+      {t:"Aldehydes & Ketones",q:"Example of aliphatic aldehyde:",o:["Benzaldehyde","Acetaldehyde","Benzophenone","Acetone"],a:1},
+      {t:"Aldehydes & Ketones",q:"Aldehydes react with alcohols to form:",o:["Ketone","Ester","Hemiacetal","Acetal"],a:2},
+      {t:"Aldehydes & Ketones",q:"Benzophenone is:",o:["Aliphatic aldehyde","Aliphatic ketone","Aromatic ketone","Aromatic aldehyde"],a:2},
+      {t:"Phenol, Thiol & Ether",q:"Tetrahydrofuran is:",o:["Normal ether","Aromatic ether","Cyclic ether","Heterocyclic compound"],a:2},
+      {t:"Phenol, Thiol & Ether",q:"Dettol is:",o:["Ortho-chloro-meta-xylenol","Para-chloro-meta-xylenol","Meta-chloro-para-xylenol","Para-bromo-meta-xylenol"],a:1},
+      {t:"Alcohol",q:"Fomepizole is:",o:["An analgesic","A substance that detoxifies methanol","An antifungal","An antibiotic"],a:1},
+      {t:"Alcohol",q:"Poisonous liquid:",o:["Ethanol","Isopropanol","Methanol","Butanol"],a:2},
+      {t:"Alcohol",q:"Malate dehydrogenase converts malate to:",o:["Pyruvate","Citrate","Oxaloacetate","Fumarate"],a:2},
+      {t:"Alcohol",q:"Methanol poisoning treated by:",o:["Ethanol only","Activated charcoal","Fomepizole","Dialysis only"],a:2},
+      {t:"Organic Chemistry",q:"Used to preserve urine samples:",o:["Benzene","Toluene","Xylene","Phenol"],a:1},
+      {t:"Organic Chemistry",q:"Scientific name of Aspirin:",o:["Salicylic acid","Acetyl salicylic acid","Acetaminophen","Ibuprofen"],a:1},
+      {t:"Organic Chemistry",q:"First organic compound prepared in laboratory:",o:["Methane","Glucose","Urea","Acetic acid"],a:2},
+      {t:"Organic Chemistry",q:"Complete combustion of alkanes produces:",o:["CO only","H2O only","CO2 and H2O","CO2 only"],a:2},
+    ]
+  },
+  phy: {
+    label:"Biophysics", tag:"tag-phy",
+    emojis:{"MRI":"🧲","Radiation & Protection":"☢️","X-Ray & CT":"🔬","Laser":"💡","Ultrasound":"🔊","Defibrillator & ECG":"⚡","Action Potential & Physiology":"🧠","Heat Therapy & Metabolism":"🌡️","Nuclear Medicine":"☢️","Eye & Optics":"👁️","Blood & Circulation":"🩸","Stethoscope & Diagnosis":"🩺","Bones & Anatomy":"🦴"},
+    questions:[
+      {t:"MRI",q:"In MRI, RF pulses effect on protons:",o:["Destroy protons","Excite protons","Cool protons","Split protons"],a:1},
+      {t:"MRI",q:"Principle of MRI:",o:["X-ray absorption","Ultrasound reflection","Nuclear Magnetic Resonance (NMR)","Radioactive decay"],a:2},
+      {t:"MRI",q:"MRI technique for brain activity mapping:",o:["MRA","DWI","fMRI","MRS"],a:2},
+      {t:"MRI",q:"Radio frequency in MRI used for:",o:["Imaging bones","Excitation of atoms of the body","Cooling magnet","Producing X-rays"],a:1},
+      {t:"MRI",q:"Patients at risk during MRI:",o:["Diabetic patients","Individuals with artificial valves","Fracture patients","Elderly"],a:1},
+      {t:"MRI",q:"Stronger magnetic field results in:",o:["Worse signal","Better signal","No change","More radiation"],a:1},
+      {t:"Radiation & Protection",q:"ALARA stands for:",o:["As Long As Radiation Allows","As Low As Reasonably Achievable","All Levels Are Radiation Approved","As Lethal As Assessed"],a:1},
+      {t:"Radiation & Protection",q:"Yearly radiation exposure measured by:",o:["Geiger counter","Dosimeter","Film badge","Thermometer"],a:2},
+      {t:"Radiation & Protection",q:"Film badge placed on:",o:["Wrist","Head","Between neck and waist","Ankle"],a:2},
+      {t:"Radiation & Protection",q:"Occupational exposure limit for radiation workers:",o:["1 rem","2 rem","3 rem","5 rem"],a:3},
+      {t:"Radiation & Protection",q:"Radiologists shield with:",o:["Aluminium","Copper","Lead","Iron"],a:2},
+      {t:"Radiation & Protection",q:"Source of ionising radiation:",o:["Ultrasound and visible light","Infrared and UV","Gamma rays and X-rays","Radio waves"],a:2},
+      {t:"X-Ray & CT",q:"Factor that affects X-ray contrast most:",o:["mAs","KvP","Distance","Time"],a:1},
+      {t:"X-Ray & CT",q:"Most radiopaque structure on X-ray:",o:["Fat","Air","Soft tissue","Bone"],a:3},
+      {t:"X-Ray & CT",q:"CT machine uses:",o:["Gamma rays","Ultrasound","X-ray","Infrared"],a:2},
+      {t:"X-Ray & CT",q:"Best geometric resolution:",o:["MRI","Ultrasound","CT scan","X-ray"],a:2},
+      {t:"X-Ray & CT",q:"Advantage of helical CT:",o:["Less cost","Faster image acquisition","Better for soft tissue","No radiation"],a:1},
+      {t:"X-Ray & CT",q:"X-ray generated by:",o:["Nuclear decay","Ultrasound vibration","Collision of electrons in tungsten tube","Magnetic resonance"],a:2},
+      {t:"Laser",q:"Technology based on photocoagulation:",o:["X-ray","Ultrasound","LASER","MRI"],a:2},
+      {t:"Laser",q:"Nd:YAG laser stops hemorrhaging by:",o:["Freezing tissue","Cutting tissue","Heating and contraction of soft tissue","Dissolving clots"],a:2},
+      {t:"Laser",q:"YAG laser photo disruptive effect used for:",o:["Retinal tears","Cataract removal","Lens capsulotomies","Glaucoma"],a:2},
+      {t:"Laser",q:"LASER is:",o:["Ionizing radiation","Visible light, type of EMR","Mechanical wave","Nuclear radiation"],a:1},
+      {t:"Ultrasound",q:"Ultrasound causes:",o:["Ionization","Magnetic resonance","Mechanical vibration","Photocoagulation"],a:2},
+      {t:"Ultrasound",q:"Doppler Effect when signal moves away from transducer:",o:["Blue color","Green color","Red color","Yellow color"],a:2},
+      {t:"Ultrasound",q:"Ultrasound is a:",o:["Electromagnetic wave","Ionizing radiation","Mechanical wave","Radio wave"],a:2},
+      {t:"Ultrasound",q:"Best absorber of ultrasound diathermy:",o:["Fat","Muscle","Water","Bone"],a:3},
+      {t:"Defibrillator & ECG",q:"AED stands for:",o:["Advanced Electronic Device","Automated External Defibrillator","Automated Electrical Device","Active Emergency Defibrillator"],a:1},
+      {t:"Defibrillator & ECG",q:"Defibrillator used for:",o:["Bradycardia","Ventricular fibrillation (VF)","High blood pressure","Respiratory failure"],a:1},
+      {t:"Defibrillator & ECG",q:"Biphasic defibrillator energy:",o:["50-100 joules","120-200 joules","300-400 joules","500+ joules"],a:1},
+      {t:"Defibrillator & ECG",q:"ECG complex when ventricles depolarize:",o:["P wave","T wave","QRS complex","U wave"],a:2},
+      {t:"Defibrillator & ECG",q:"Transverse leads in ECG:",o:["I, II, III","aVR, aVL, aVF","V1-V6","All of above"],a:2},
+      {t:"Defibrillator & ECG",q:"Each minute delay in defibrillation decreases success by:",o:["5%","10%","15%","20%"],a:1},
+      {t:"Action Potential & Physiology",q:"Ion that keeps membrane in resting state:",o:["Sodium (Na+)","Calcium (Ca2+)","Potassium (K+)","Chloride (Cl-)"],a:2},
+      {t:"Action Potential & Physiology",q:"Axon conduction is unidirectional because:",o:["Myelin direction","Sodium pump","Refractory period prevents backward flow","Gravity"],a:2},
+      {t:"Action Potential & Physiology",q:"Action potential initiated at:",o:["Dendrites","Cell body","Axon hillock","Axon terminal"],a:2},
+      {t:"Action Potential & Physiology",q:"K+ voltage-gated channels open during:",o:["Depolarization","Resting potential","Repolarization","Hyperpolarization"],a:2},
+      {t:"Action Potential & Physiology",q:"Sodium-potassium pump moves:",o:["2 Na+ out 3 K+ in","3 Na+ out 2 K+ in","Equal Na+ and K+","Uses no energy"],a:1},
+      {t:"Heat Therapy & Metabolism",q:"Radiant heat therapy penetrates:",o:["1mm","2mm","3mm","5mm"],a:2},
+      {t:"Heat Therapy & Metabolism",q:"Radiant heat therapy uses:",o:["Visible light","Infrared (IR)","Ultrasound","Microwave"],a:1},
+      {t:"Heat Therapy & Metabolism",q:"For 1°C rise in temperature, BMR changes by:",o:["5%","10%","15%","20%"],a:1},
+      {t:"Heat Therapy & Metabolism",q:"Basal metabolic rate is when:",o:["Active","Sleeping","Body completely at rest","Exercising"],a:2},
+      {t:"Heat Therapy & Metabolism",q:"Energy used by heart and skeletal muscle:",o:["10%","15%","20%","25%"],a:3},
+      {t:"Nuclear Medicine",q:"Radioactive isotope associated with thyroid:",o:["Tc-99m","I-131 (Iodine)","F-18","Ga-67"],a:1},
+      {t:"Nuclear Medicine",q:"Radiation used in nuclear medicine:",o:["Alpha","Beta","Gamma","X-ray"],a:2},
+      {t:"Nuclear Medicine",q:"Half life of Tc-99m:",o:["2 hours","4 hours","6 hours","12 hours"],a:2},
+      {t:"Eye & Optics",q:"Ability of eye to focus over wide range:",o:["Refraction","Diffraction","Accommodation","Adaptation"],a:2},
+      {t:"Eye & Optics",q:"Jaundice in infant treated by:",o:["Infrared","UV radiation","Visible light","X-ray"],a:2},
+      {t:"Blood & Circulation",q:"Blood flow velocity in aorta:",o:["1-5 cm/s","5-10 cm/s","10-30 cm/s","50-60 cm/s"],a:2},
+      {t:"Blood & Circulation",q:"Factor influencing resistance in blood vessels:",o:["Temperature","Viscosity","Blood type","Heart size"],a:1},
+      {t:"Blood & Circulation",q:"Korotkoff sounds heard when:",o:["Cuff pressure equals diastolic","Cuff above systolic","Cuff pressure below systolic","No cuff"],a:2},
+      {t:"Stethoscope & Diagnosis",q:"Chest piece of stethoscope consists of:",o:["Bell and cup","Diaphragm and bell","Cone and disc","Plastic and metal"],a:1},
+      {t:"Stethoscope & Diagnosis",q:"Diaphragm transmits:",o:["Low frequency","Medium frequency","High frequency","All frequencies"],a:2},
+      {t:"Stethoscope & Diagnosis",q:"Cystoscope used for seeing:",o:["Stomach","Lungs","Bladder","Colon"],a:2},
+      {t:"Bones & Anatomy",q:"Long bones composed of:",o:["Only compact bone","Only spongy bone","Shaft (compact) and ends (spongy)","Only cartilage"],a:2},
+      {t:"Bones & Anatomy",q:"Up to 35-40 years, which is more?",o:["Osteoclast > osteoblast","Osteoblast > osteoclast","They are equal","Neither active"],a:1},
+    ]
+  },
+  bec: {
+    label:"BEC", tag:"tag-bec",
+    emojis:{"Assessment & History":"📋","Dehydration & Fluids":"💧","Bleeding & Wounds":"🩹","Burns":"🔥","Fractures & Sprains":"🦴","Foreign Body & Airway":"🫁","CPR & Cardiac":"❤️","Spine & Neurological":"🧠","Snake Bite & Poisoning":"🐍","Electric Shock & Emergencies":"⚡","Pulse & Vitals":"💓"},
+    questions:[
+      {t:"Assessment & History",q:"Assessment tool for chest pain patient:",o:["SAMPLE","SOCRATES","AVPU","ABCDE"],a:1},
+      {t:"Assessment & History",q:"R in SOCRATES stands for:",o:["Region","Response","Radiation","Recurrence"],a:2},
+      {t:"Assessment & History",q:"NOT found in SOCRATES:",o:["Onset","Character","Size","Radiation"],a:2},
+      {t:"Assessment & History",q:"D in ABCDE of trauma:",o:["Drugs","Disability (Neurological Status)","Defibrillation","Diagnosis"],a:1},
+      {t:"Assessment & History",q:"Patient doesn't answer when called but moans when pinched - AVPU:",o:["Alert","Verbal","Pain","Unresponsive"],a:2},
+      {t:"Assessment & History",q:"Child found collapsed - FIRST action:",o:["Start CPR","Call 911","Check for response","Give oxygen"],a:2},
+      {t:"Dehydration & Fluids",q:"Sunken eyes, dark urine, abnormal skin pinch - cause:",o:["Heart failure","Dehydration","Infection","Anemia"],a:1},
+      {t:"Dehydration & Fluids",q:"Low BP, rapid heartbeat - best treatment:",o:["Give antibiotics","Give oxygen only","Administer IV fluids","Apply bandage"],a:2},
+      {t:"Dehydration & Fluids",q:"Most reliable sign of severe dehydration in adults:",o:["Dry mouth","Increased thirst","Hypotension","Sunken eyes"],a:2},
+      {t:"Dehydration & Fluids",q:"Does NOT cause edema:",o:["Low albumin","Heart failure","Increase of albumin","Renal failure"],a:2},
+      {t:"Dehydration & Fluids",q:"Fluid replacement given for:",o:["Minor burns","1st degree","2nd degree","Major 3rd degree burns"],a:3},
+      {t:"Bleeding & Wounds",q:"First action for bleeding:",o:["Apply tourniquet","Apply direct pressure","Give IV fluids","Elevate and ignore"],a:1},
+      {t:"Bleeding & Wounds",q:"Severe open bleeding care:",o:["Apply ice","Pressure on site and elevate","Give antibiotics","Cover and wait"],a:1},
+      {t:"Bleeding & Wounds",q:"Impaired wound healing due to:",o:["Hypertension","Diabetes mellitus","Anemia","Obesity"],a:1},
+      {t:"Burns",q:"Blister formed in which degree of burn:",o:["1st degree","2nd degree","3rd degree","4th degree"],a:1},
+      {t:"Burns",q:"Degree of burn requiring fluid replacement:",o:["1st degree","2nd degree","3rd degree","All burns"],a:2},
+      {t:"Burns",q:"Patient with facial burns and singed nasal hair - first step:",o:["Give antibiotics","Administer IV","Give oxygen","Apply cold water"],a:2},
+      {t:"Fractures & Sprains",q:"Sign of fracture:",o:["Redness only","Swelling only","Deformity or abnormal mobility","Pain only"],a:2},
+      {t:"Fractures & Sprains",q:"TRUE about initial management of fracture:",o:["Relocate fracture","Force bone back","Do NOT relocate or force back","Apply heat"],a:2},
+      {t:"Fractures & Sprains",q:"NOT correct for ankle sprain:",o:["RICE method","Elastic bandage","Surgical intervention","Rest"],a:2},
+      {t:"Foreign Body & Airway",q:"Small object in eye - correct action:",o:["Rub eye","Press eyeball","Ask patient to look up and remove","Flush with dirty water"],a:2},
+      {t:"Foreign Body & Airway",q:"Stone embedded in eye - management:",o:["Remove immediately","Rub eye","Cover eyes and take to hospital","Flush forcefully"],a:2},
+      {t:"Foreign Body & Airway",q:"10-month-old infant with foreign body:",o:["Abdominal thrusts only","Heimlich maneuver","Chest thrust and back slap","Wait and observe"],a:2},
+      {t:"Foreign Body & Airway",q:"3-year-old child with foreign body:",o:["Chest thrusts","Abdominal thrusts / encourage cough","Back slap only","Call 911 only"],a:1},
+      {t:"Foreign Body & Airway",q:"Most susceptible age to foreign body aspiration:",o:["Teenagers","Adults","Infants","Elderly"],a:2},
+      {t:"Foreign Body & Airway",q:"After inserting oropharyngeal airway:",o:["Give medication","Check bleeding","Check breathing","Start CPR"],a:2},
+      {t:"CPR & Cardiac",q:"CPR compression to rescue breath ratio:",o:["15:2","30:1","30:2","15:1"],a:2},
+      {t:"CPR & Cardiac",q:"Chest compression rate for children:",o:["60-80/min","80-100/min","100-120/min","120-140/min"],a:2},
+      {t:"CPR & Cardiac",q:"Classic symptoms of heart attack:",o:["Fever and headache","Shortness of breath only","Crushing chest pain radiating to jaw and arm","Abdominal pain only"],a:2},
+      {t:"CPR & Cardiac",q:"Does NOT cause coma:",o:["Hypoglycemia","Alcohol intake","Pericarditis","Trauma"],a:2},
+      {t:"CPR & Cardiac",q:"Does NOT cause chest pain:",o:["Pericarditis","Emphysema","Appendicitis","Pneumothorax"],a:2},
+      {t:"CPR & Cardiac",q:"Coma cocktail does NOT contain:",o:["Dextrose","Naloxone","Thiamine","Insulin"],a:3},
+      {t:"Spine & Neurological",q:"Man dives headfirst, cannot move limbs - first action:",o:["Give antibiotics","Give tetanus","Immobilize cervical spine","Start IV fluids"],a:2},
+      {t:"Spine & Neurological",q:"In seizure condition do NOT:",o:["Turn patient to side","Call for help","Give food or drink","Time the seizure"],a:2},
+      {t:"Snake Bite & Poisoning",q:"Snake venom causes:",o:["Neurotoxin only","Nephrotoxin only","Necrotoxin only","All of them"],a:3},
+      {t:"Snake Bite & Poisoning",q:"INCORRECT about snakebite first aid:",o:["Immobilize limb","Keep patient calm","Use pressure bandage or tourniquet","Seek medical help"],a:2},
+      {t:"Electric Shock & Emergencies",q:"First step in electric shock:",o:["Touch person immediately","Pour water","Turn off current and do NOT touch","Give CPR first"],a:2},
+      {t:"Electric Shock & Emergencies",q:"INCORRECT regarding edema:",o:["Low albumin causes edema","Heart failure causes edema","Increasing albumin causes edema","Renal failure causes edema"],a:2},
+      {t:"Electric Shock & Emergencies",q:"INCORRECT regarding acute coronary syndrome:",o:["Central chest pain","Jaw pain","Arm pain","Peripheral pain"],a:3},
+      {t:"Pulse & Vitals",q:"Artery to check pulse in INFANT:",o:["Carotid","Radial","Brachial","Femoral"],a:2},
+      {t:"Pulse & Vitals",q:"Artery for pulse check in CHILD:",o:["Brachial","Femoral","Carotid","Radial"],a:2},
+      {t:"Pulse & Vitals",q:"Bluish mouth and fingertips condition:",o:["Jaundice","Pallor","Cyanosis","Erythema"],a:2},
+    ]
+  }
+};
+
+// ══════════════════════════════════════════
+// SCREEN MANAGEMENT
+// ══════════════════════════════════════════
+function showScreen(name) {
+  document.getElementById('search-screen').style.display = name==='search'?'block':'none';
+  ['bio','phy','bec'].forEach(s=>{
+    document.getElementById(s+'-screen').style.display = s===name?'block':'none';
+  });
+  document.querySelectorAll('.nav-btn').forEach((b,i)=>{
+    b.classList.toggle('active', ['search','bio','phy','bec'][i]===name);
+  });
+}
+
+// ══════════════════════════════════════════
+// SEARCH
+// ══════════════════════════════════════════
+function highlight(text, term) {
+  if (!term) return text;
+  const re = new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi');
+  return text.replace(re, '<mark>$1</mark>');
+}
+
+function quickSearch(word) {
+  document.getElementById('searchInput').value = word;
+  doSearch();
+}
+
+function doSearch() {
+  const raw = document.getElementById('searchInput').value.trim();
+  const term = raw.toLowerCase();
+  const tip = document.getElementById('searchTip');
+  const stats = document.getElementById('searchStats');
+  const results = document.getElementById('searchResults');
+
+  if (!term) {
+    tip.style.display = 'block';
+    stats.style.display = 'none';
+    results.innerHTML = '';
+    return;
+  }
+
+  tip.style.display = 'none';
+  stats.style.display = 'block';
+
+  const matches = [];
+  ['bio','phy','bec'].forEach(subj => {
+    const db = DB[subj];
+    db.questions.forEach(q => {
+      const inQ = q.q.toLowerCase().includes(term);
+      const inA = q.o[q.a].toLowerCase().includes(term);
+      const inOpts = q.o.some(o => o.toLowerCase().includes(term));
+      if (inQ || inA || inOpts) {
+        matches.push({subj, db, q, inQ, inA});
+      }
+    });
+  });
+
+  stats.innerHTML = `Found <span>${matches.length}</span> result${matches.length!==1?'s':''} for "<span>${raw}</span>"`;
+
+  if (matches.length === 0) {
+    results.innerHTML = `<div class="no-results"><div class="big">🔍</div><p>No results found for "<strong>${raw}</strong>"<br>Try a different word!</p></div>`;
+    return;
+  }
+
+  results.innerHTML = matches.map((m,i) => `
+    <div class="result-item" style="animation-delay:${i*0.04}s">
+      <div class="result-meta">
+        <span class="subject-tag ${m.db.tag}">${m.db.label}</span>
+        <span class="topic-tag2">${m.q.t}</span>
+      </div>
+      <div class="result-q">Q: ${highlight(m.q.q, raw)}</div>
+      <div class="result-ans">✓ ${highlight(m.q.o[m.q.a], raw)}</div>
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════════
+// QUIZ ENGINE
+// ══════════════════════════════════════════
+const state = {};
+['bio','phy','bec'].forEach(s => {
+  state[s] = { selT: new Set(), quizQ:[], idx:0, correct:0, wrong:0, answered:false, lastSel:[] };
+});
+
+function buildGrids() {
+  ['bio','phy','bec'].forEach(s => {
+    const db = DB[s];
+    const topics = [...new Set(db.questions.map(q=>q.t))];
+    const grid = document.getElementById(s+'Grid');
+
+    const allCard = document.createElement('div');
+    allCard.className='topic-card'; allCard.id=s+'AllCard';
+    allCard.innerHTML=`<span class="tc-emoji">📚</span><div class="tc-name">All Topics</div><div class="tc-count">${db.questions.length} questions</div>`;
+    allCard.onclick=()=>selAllT(s, allCard, topics);
+    grid.appendChild(allCard);
+
+    topics.forEach(t => {
+      const cnt = db.questions.filter(q=>q.t===t).length;
+      const card = document.createElement('div');
+      card.className='topic-card'; card.dataset.t=t;
+      card.innerHTML=`<span class="tc-emoji">${db.emojis[t]||'📖'}</span><div class="tc-name">${t}</div><div class="tc-count">${cnt} questions</div>`;
+      card.onclick=()=>toggleT(s, t, card, topics);
+      grid.appendChild(card);
+    });
+  });
+}
+
+function toggleT(s, t, card, topics) {
+  document.getElementById(s+'AllCard').classList.remove('selected');
+  const st = state[s].selT;
+  st.has(t)?(st.delete(t),card.classList.remove('selected')):(st.add(t),card.classList.add('selected'));
+  updateBtn(s);
+}
+
+function selAllT(s, card, topics) {
+  const was = card.classList.contains('selected');
+  state[s].selT.clear();
+  document.querySelectorAll(`#${s}Grid .topic-card`).forEach(c=>c.classList.remove('selected'));
+  if(!was){card.classList.add('selected');topics.forEach(t=>state[s].selT.add(t));}
+  updateBtn(s);
+}
+
+function updateBtn(s) {
+  const btn = document.getElementById(s+'StartBtn');
+  const total = [...state[s].selT].reduce((sum,t)=>sum+DB[s].questions.filter(q=>q.t===t).length,0);
+  if(state[s].selT.size>0){btn.disabled=false;btn.textContent=`Start Quiz (${total} Qs)`;}
+  else{btn.disabled=true;btn.textContent='Select a topic';}
+}
+
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function startQuiz(s) {
+  const st = state[s];
+  st.lastSel = [...st.selT];
+  st.quizQ = shuffle(DB[s].questions.filter(q=>st.selT.has(q.t)));
+  st.idx=0; st.correct=0; st.wrong=0;
+  document.getElementById(s+'-topics').style.display='none';
+  document.getElementById(s+'-quiz').style.display='block';
+  document.getElementById(s+'-result').style.display='none';
+  const lbl = st.selT.size===[...new Set(DB[s].questions.map(q=>q.t))].length?'All Topics':[...st.selT].join(', ');
+  document.getElementById(s+'TP').textContent = lbl.length>25?lbl.slice(0,23)+'…':lbl;
+  renderQ(s);
+}
+
+function renderQ(s) {
+  const st = state[s];
+  st.answered = false;
+  const q = st.quizQ[st.idx];
+  document.getElementById(s+'N').textContent = `Question ${st.idx+1}`;
+  document.getElementById(s+'Tag').textContent = q.t;
+  document.getElementById(s+'Q').textContent = q.q;
+  document.getElementById(s+'FB').className='feedback';
+  document.getElementById(s+'Next').style.display='none';
+  document.getElementById(s+'C').textContent=st.correct;
+  document.getElementById(s+'W').textContent=st.wrong;
+  document.getElementById(s+'PB').style.width=(st.idx/st.quizQ.length*100)+'%';
+  document.getElementById(s+'P').textContent=`Q ${st.idx+1} of ${st.quizQ.length}`;
+
+  const wrap = document.getElementById(s+'Opts');
+  wrap.innerHTML='';
+  const letters=['A','B','C','D'];
+  const opts = q.o.map((o,i)=>({text:o,orig:i}));
+  const sh = shuffle(opts);
+  const nci = sh.findIndex(o=>o.orig===q.a);
+
+  sh.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='opt';
+    btn.innerHTML=`<span class="ol">${letters[i]}</span><span>${opt.text}</span><span class="oi"></span>`;
+    btn.onclick=()=>selAns(s,i,nci,btn,wrap);
+    wrap.appendChild(btn);
+  });
+}
+
+function selAns(s,chosen,ci,btn,wrap) {
+  const st=state[s];
+  if(st.answered)return;
+  st.answered=true;
+  wrap.querySelectorAll('.opt').forEach((b,i)=>{
+    b.disabled=true;
+    if(i===ci){b.classList.add('correct');b.querySelector('.oi').textContent='✓';}
+  });
+  const fb=document.getElementById(s+'FB');
+  if(chosen===ci){
+    st.correct++;
+    btn.classList.add('correct');btn.querySelector('.oi').textContent='✓';
+    fb.className='feedback fc show';
+    document.getElementById(s+'FBT').textContent='✓ Correct!';
+    document.getElementById(s+'FBX').textContent='Well done! Keep going 💪';
+  } else {
+    st.wrong++;
+    btn.classList.add('wrong');btn.querySelector('.oi').textContent='✗';
+    fb.className='feedback fw show';
+    document.getElementById(s+'FBT').textContent='✗ Incorrect';
+    document.getElementById(s+'FBX').textContent=`Correct answer: ${st.quizQ[st.idx].o[st.quizQ[st.idx].a]}`;
+  }
+  document.getElementById(s+'C').textContent=st.correct;
+  document.getElementById(s+'W').textContent=st.wrong;
+  if(st.idx+1<st.quizQ.length) document.getElementById(s+'Next').style.display='inline-flex';
+  else setTimeout(()=>showResult(s),900);
+}
+
+function nextQ(s) {
+  state[s].idx++;
+  const card=document.getElementById(s+'Card');
+  card.style.animation='none';
+  setTimeout(()=>{card.style.animation='';renderQ(s);},10);
+}
+
+function showResult(s) {
+  const st=state[s];
+  document.getElementById(s+'-quiz').style.display='none';
+  document.getElementById(s+'-result').style.display='block';
+  const total=st.quizQ.length, pct=Math.round(st.correct/total*100);
+  document.getElementById(s+'RC').textContent=st.correct;
+  document.getElementById(s+'RW').textContent=st.wrong;
+  document.getElementById(s+'RP').textContent=pct+'%';
+  let e='😔',t='Keep Studying!';
+  if(pct>=90){e='🏆';t='Excellent!';}
+  else if(pct>=75){e='🎉';t='Great Job!';}
+  else if(pct>=60){e='👍';t='Good Effort!';}
+  else if(pct>=50){e='📖';t='Almost There!';}
+  document.getElementById(s+'RE').textContent=e;
+  document.getElementById(s+'RT').textContent=t;
+  document.getElementById(s+'RS').textContent=`You answered ${st.correct} out of ${total} correctly`;
+}
+
+function retryQ(s){state[s].selT=new Set(state[s].lastSel);startQuiz(s);}
+function backToTopics(s){
+  document.getElementById(s+'-quiz').style.display='none';
+  document.getElementById(s+'-result').style.display='none';
+  document.getElementById(s+'-topics').style.display='block';
+}
+
+// Init
+buildGrids();
+document.getElementById('searchInput').addEventListener('keyup', e=>{if(e.key==='Enter')doSearch();});
+</script>
+</body>
+</html>
